@@ -1,0 +1,9 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: express-rest-api
+  labels:
+    name: express-rest-api
+    app: express-rest-api
+  annotations:
+    description: "Namespace for Express REST API application"

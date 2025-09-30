@@ -1,0 +1,50 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+metadata:
+  name: express-rest-api
+  annotations:
+    description: "Kustomization for Express REST API deployment"
+
+namespace: express-rest-api
+
+resources:
+- namespace.yaml
+- configmap.yaml
+- deployment.yaml
+- service.yaml
+- ingress.yaml
+- autoscaling.yaml
+
+commonLabels:
+  app: express-rest-api
+  environment: production
+  managed-by: kustomize
+
+commonAnnotations:
+  contact: "devops@example.com"
+  documentation: "https://github.com/Ethereal-Services/example-rest"
+
+images:
+- name: arthian/express-rest-api
+  newTag: latest
+
+replicas:
+- name: express-rest-api
+  count: 3
+
+configMapGenerator:
+- name: express-rest-api-runtime-config
+  literals:
+  - CLUSTER_NAME=production
+  - DEPLOYMENT_DATE=$(date +%Y-%m-%d)
+  - GIT_COMMIT=$(git rev-parse --short HEAD)
+
+patches:
+- target:
+    kind: Deployment
+    name: express-rest-api
+  patch: |-
+    - op: add
+      path: /metadata/annotations/deployment.kubernetes.io~1change-cause
+      value: "Deployed via Kustomize"

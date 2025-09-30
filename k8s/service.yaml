@@ -1,0 +1,44 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: express-rest-api-service
+  namespace: express-rest-api
+  labels:
+    app: express-rest-api
+    component: backend
+  annotations:
+    service.beta.kubernetes.io/aws-load-balancer-type: "nlb"
+    description: "Service for Express REST API"
+spec:
+  type: ClusterIP
+  ports:
+  - name: http
+    port: 80
+    targetPort: 3000
+    protocol: TCP
+  selector:
+    app: express-rest-api
+  sessionAffinity: None
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: express-rest-api-nodeport
+  namespace: express-rest-api
+  labels:
+    app: express-rest-api
+    component: backend
+    service-type: nodeport
+  annotations:
+    description: "NodePort service for external access to Express REST API"
+spec:
+  type: NodePort
+  ports:
+  - name: http
+    port: 80
+    targetPort: 3000
+    nodePort: 30080
+    protocol: TCP
+  selector:
+    app: express-rest-api
+  sessionAffinity: None
